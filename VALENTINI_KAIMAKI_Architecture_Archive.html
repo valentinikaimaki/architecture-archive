@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentini Kaimaki — Architecture Archive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --white: #ffffff; --black: #111111; --grey-light: #f5f5f5;
+  --grey-mid: #e0e0e0; --grey-text: #888888;
+  --kythira: #4a7fa5; --spain: #a04030; --greece: #8a7050;
+  --font: 'Montserrat', sans-serif;
+}
+html, body { height: 100%; background: var(--white); color: var(--black); font-family: var(--font); overflow: hidden; }
+.shell { display: flex; flex-direction: column; height: 100vh; }
+
+/* NAV */
+nav { flex-shrink:0; height:60px; background:var(--white); border-bottom:1px solid var(--grey-mid); display:flex; align-items:center; padding:0 24px; z-index:100; }
+.nav-logo { display:flex; align-items:center; gap:11px; text-decoration:none; }
+.logo-circle { width:34px; height:34px; border-radius:50%; background:var(--black); display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0; }
+.logo-circle img { width:100%; height:100%; object-fit:contain; }
+.logo-mono { font-weight:600; font-size:0.6rem; color:var(--white); display:none; }
+.nav-name { font-weight:400; font-size:0.75rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--black); }
+.nav-links { margin-left:auto; display:flex; gap:24px; list-style:none; }
+.nav-links a { font-weight:400; font-size:0.68rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--black); text-decoration:none; transition:opacity .15s; }
+.nav-links a:hover { opacity:.45; }
+.nav-links a.active { border-bottom:1px solid var(--black); padding-bottom:1px; }
+
+/* SUBHEADER */
+.subheader { flex-shrink:0; background:var(--grey-light); border-bottom:1px solid var(--grey-mid); padding:9px 24px; display:flex; align-items:center; gap:24px; z-index:99; }
+.subheader-title { font-weight:300; font-size:0.64rem; letter-spacing:0.16em; text-transform:uppercase; color:var(--grey-text); }
+.stats { margin-left:auto; display:flex; gap:20px; }
+.stat { display:flex; align-items:baseline; gap:5px; }
+.stat-n { font-weight:500; font-size:0.95rem; color:var(--black); }
+.stat-l { font-weight:300; font-size:0.56rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--grey-text); }
+
+/* BODY */
+.body { flex:1; display:flex; overflow:hidden; min-height:0; position:relative; }
+
+/* SIDEBAR */
+.sidebar { width:300px; flex-shrink:0; background:var(--white); border-right:1px solid var(--grey-mid); display:flex; flex-direction:column; overflow:hidden; z-index:50; }
+.filter-bar { padding:12px 14px 10px; border-bottom:1px solid var(--grey-mid); display:flex; gap:5px; flex-wrap:wrap; flex-shrink:0; }
+.filter-btn { font-family:var(--font); font-weight:400; font-size:0.52rem; letter-spacing:0.12em; text-transform:uppercase; padding:5px 9px; border:1px solid var(--grey-mid); background:var(--white); color:var(--grey-text); cursor:pointer; transition:all .15s; }
+.filter-btn:hover { border-color:var(--black); color:var(--black); }
+.filter-btn.active { background:var(--black); border-color:var(--black); color:var(--white); }
+.filter-btn.fk.active { background:var(--kythira); border-color:var(--kythira); }
+.filter-btn.fs.active { background:var(--spain); border-color:var(--spain); }
+.filter-btn.fg.active { background:var(--greece); border-color:var(--greece); }
+.list-scroll { flex:1; overflow-y:auto; }
+.list-scroll::-webkit-scrollbar { width:2px; }
+.list-scroll::-webkit-scrollbar-thumb { background:var(--grey-mid); }
+.group-label { font-weight:500; font-size:0.52rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--grey-text); padding:12px 14px 5px; background:var(--grey-light); border-bottom:1px solid var(--grey-mid); position:sticky; top:0; }
+.building-item { padding:9px 14px; cursor:pointer; transition:background .1s; display:flex; align-items:flex-start; gap:9px; border-bottom:1px solid rgba(0,0,0,.04); border-left:3px solid transparent; }
+.building-item:hover { background:var(--grey-light); }
+.building-item.sel { background:var(--grey-light); }
+.building-item.sel.kythira { border-left-color:var(--kythira); }
+.building-item.sel.spain   { border-left-color:var(--spain); }
+.building-item.sel.greece  { border-left-color:var(--greece); }
+.b-num { font-weight:500; font-size:0.52rem; color:var(--grey-text); flex-shrink:0; min-width:18px; margin-top:4px; }
+.b-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; margin-top:5px; }
+.kythira .b-dot { background:var(--kythira); }
+.spain   .b-dot { background:var(--spain); }
+.greece  .b-dot { background:var(--greece); }
+.b-text {}
+.b-name { font-weight:300; font-size:0.76rem; color:var(--black); line-height:1.3; }
+.b-name.has-project { font-weight:400; }
+.b-sub { font-weight:300; font-size:0.58rem; color:var(--grey-text); margin-top:1px; }
+.b-cam { font-size:0.5rem; margin-left:3px; opacity:0.5; }
+.b-status { display:inline-block; font-size:0.46rem; letter-spacing:0.1em; text-transform:uppercase; padding:1px 5px; margin-top:2px; }
+.b-status.completed { background:#e8f0e8; color:#4a7a4a; }
+.b-status.progress  { background:#f0ece4; color:#7a6a3a; }
+.b-status.sale      { background:#f0e8e4; color:#7a4a3a; }
+
+/* MAP */
+.map-wrap { flex:1; position:relative; min-width:0; }
+#gmap { width:100%; height:100%; }
+
+/* API KEY NOTICE */
+.api-notice { position:absolute; top:12px; left:50%; transform:translateX(-50%); background:var(--black); color:var(--white); padding:10px 18px; font-size:0.6rem; letter-spacing:0.1em; text-transform:uppercase; z-index:200; text-align:center; line-height:1.6; pointer-events:none; }
+.api-notice span { color:#c8a96e; }
+
+/* PROJECT PANEL */
+.project-panel { position:absolute; top:0; right:0; bottom:0; width:360px; background:var(--white); border-left:1px solid var(--grey-mid); display:flex; flex-direction:column; transform:translateX(100%); transition:transform .3s ease; z-index:60; overflow:hidden; }
+.project-panel.open { transform:translateX(0); }
+.panel-close { position:absolute; top:10px; right:12px; background:rgba(255,255,255,.92); border:none; cursor:pointer; font-size:1.1rem; color:var(--grey-text); z-index:62; padding:4px 8px; transition:color .15s; }
+.panel-close:hover { color:var(--black); }
+
+.panel-photo { width:100%; height:230px; flex-shrink:0; background:#eee; position:relative; overflow:hidden; }
+.panel-photo img { width:100%; height:100%; object-fit:cover; display:block; transition:opacity .35s; }
+.photo-msg { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:0.58rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--grey-text); text-align:center; padding:20px; line-height:1.6; }
+.photo-nav { position:absolute; top:50%; transform:translateY(-50%); width:100%; display:flex; justify-content:space-between; padding:0 8px; pointer-events:none; }
+.photo-btn { pointer-events:all; background:rgba(255,255,255,.88); border:none; cursor:pointer; width:30px; height:30px; border-radius:50%; font-size:0.9rem; display:flex; align-items:center; justify-content:center; color:var(--black); }
+.photo-counter { position:absolute; bottom:8px; right:10px; font-size:0.48rem; letter-spacing:.08em; background:rgba(0,0,0,.45); color:#fff; padding:3px 7px; }
+.photo-drive { position:absolute; bottom:8px; left:10px; font-size:0.46rem; letter-spacing:.08em; text-transform:uppercase; background:rgba(0,0,0,.45); color:#fff; padding:3px 7px; text-decoration:none; }
+.photo-drive:hover { background:rgba(0,0,0,.7); }
+
+.panel-body { flex:1; overflow-y:auto; padding:16px 18px 24px; }
+.panel-body::-webkit-scrollbar { width:2px; }
+.panel-body::-webkit-scrollbar-thumb { background:var(--grey-mid); }
+.panel-tag { font-weight:500; font-size:0.5rem; letter-spacing:.2em; text-transform:uppercase; margin-bottom:5px; }
+.panel-tag.kythira { color:var(--kythira); }
+.panel-tag.spain   { color:var(--spain); }
+.panel-tag.greece  { color:var(--greece); }
+.panel-num { font-weight:300; font-size:0.55rem; color:var(--grey-text); letter-spacing:0.1em; margin-bottom:4px; }
+.panel-title { font-weight:400; font-size:1rem; color:var(--black); line-height:1.3; margin-bottom:12px; }
+.panel-meta { display:grid; grid-template-columns:auto 1fr; gap:3px 12px; margin-bottom:14px; }
+.pmk { font-weight:500; font-size:0.54rem; letter-spacing:.1em; text-transform:uppercase; color:var(--grey-text); }
+.pmv { font-weight:300; font-size:0.62rem; color:var(--black); }
+.panel-desc { font-weight:300; font-size:0.71rem; line-height:1.75; color:#333; margin-bottom:16px; }
+.panel-links { display:flex; gap:14px; flex-wrap:wrap; }
+.panel-link { font-weight:400; font-size:0.56rem; letter-spacing:.12em; text-transform:uppercase; color:var(--black); text-decoration:none; border-bottom:1px solid var(--black); padding-bottom:1px; transition:opacity .15s; }
+.panel-link:hover { opacity:.5; }
+.panel-empty { padding:14px 0; color:var(--grey-text); font-weight:300; font-size:0.7rem; line-height:1.7; }
+
+/* Copyright footer on map */
+.map-copyright { position:absolute; bottom:24px; left:12px; font-weight:300; font-size:0.44rem; letter-spacing:.14em; text-transform:uppercase; color:#555; pointer-events:none; z-index:50; background:rgba(255,255,255,.82); padding:3px 8px; }
+
+@media(max-width:700px){
+  .body{flex-direction:column;}
+  .sidebar{width:100%;height:210px;border-right:none;border-bottom:1px solid var(--grey-mid);}
+  .project-panel{width:100%;top:auto;height:60%;border-left:none;border-top:1px solid var(--grey-mid);}
+  .nav-links{display:none;}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" href="https://valentinikaimaki.com" target="_blank">
+      <div class="logo-circle">
+        <img src="https://valentinikaimaki.com/wp-content/uploads/2020/11/logo-6-white-100x100.png" alt="VK"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+        <span class="logo-mono">VK</span>
+      </div>
+      <span class="nav-name">Valentini Kaimaki</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="https://valentinikaimaki.com/" target="_blank">Homepage</a></li>
+      <li><a href="https://valentinikaimaki.com/projects/" target="_blank">Projects</a></li>
+      <li><a href="#" class="active">Archive</a></li>
+      <li><a href="https://valentinikaimaki.com/about/" target="_blank">About</a></li>
+    </ul>
+  </nav>
+
+  <!-- SUBHEADER -->
+  <div class="subheader">
+    <span class="subheader-title">Built Work — Complete Archive</span>
+    <div class="stats">
+      <div class="stat"><span class="stat-n">60</span><span class="stat-l">Buildings</span></div>
+      <div class="stat"><span class="stat-n">3</span><span class="stat-l">Countries</span></div>
+      <div class="stat"><span class="stat-n">© 2026</span><span class="stat-l">Valentini Kaimaki</span></div>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="body">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="filter-bar">
+        <button class="filter-btn active" data-f="all">All</button>
+        <button class="filter-btn fk" data-f="kythira">Kythira</button>
+        <button class="filter-btn fs" data-f="spain">Spain</button>
+        <button class="filter-btn fg" data-f="greece">Greece</button>
+      </div>
+      <div class="list-scroll" id="list"></div>
+    </aside>
+
+    <!-- MAP -->
+    <div class="map-wrap">
+      <div id="gmap"></div>
+
+      <div class="api-notice" id="api-notice" style="display:none"></div>
+
+      <!-- PROJECT PANEL -->
+      <div class="project-panel" id="panel">
+        <button class="panel-close" id="panel-close">×</button>
+        <div class="panel-photo" id="panel-photo">
+          <img id="panel-img" src="" alt="" style="opacity:0">
+          <div class="photo-msg" id="photo-msg"></div>
+          <div class="photo-nav">
+            <button class="photo-btn" id="img-prev">‹</button>
+            <button class="photo-btn" id="img-next">›</button>
+          </div>
+          <div class="photo-counter" id="photo-counter"></div>
+          <a class="photo-drive" id="photo-drive" href="#" target="_blank">Open in Drive ↗</a>
+        </div>
+        <div class="panel-body" id="panel-body"></div>
+      </div>
+
+      <div class="map-copyright">© Valentini Kaimaki Architecture · All Rights Reserved</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════════════════════════
+
+const DRIVE = {
+  "XEN":                 "1tdvbFmUMHR7xp6L5mZEHoblEzSsSMr6C",
+  "EK":                  "1CSulQhXmKGAX4hCi_azcZGhnVJC8uldS",
+  "SIA":                 "1RjKjcpS31iAV0B20r2PQ7KYx3y6KDAHD",
+  "V3":                  "1t-CDXwrVfx5VpH5KnViXRTQf4bFph2qo",
+  "V1":                  "1yHzLsBn2NYacWnc25yO9htwOPgORCQQy",
+  "V2":                  "1uYEdTO5EhesKA4St81p9GM3k1U-xDjab",
+  "TRIF":                "100ooTPnj7jS71WJTsW_MsHVb7JhBcbBr",
+  "PAL":                 "1_He02XC7qAZMmvfMNF_AH9PFdmLSgWYz",
+  "GAL":                 "1ydXwI0uz2T5ETgE3A2U3_Hueizm7rd_f",
+  "ARO":                 "1oDPMO5cxAfv95MDxo0BzQO3bIQTEChcD",
+  "GAL AR":              "1wkNYSUFhnRFq5MECJPavDoz4MTBgwtj5",
+  "AVL":                 "1NxQR7LG9bZJRAfSAx4oTtYneXR2WCqVy",
+  "BAD":                 "1RV-MBtXWv23nkF-1KXr_Fh0FcUbpmTIz",
+  "PER1":                "1KodxHt6aAIEip5wflU7WkKtfcgujC6Sc",
+  "Paros Marmara":       "10L1ggd4eOPDcdGpugGyxKhw2FyAGGWAN",
+  "Αποστόλου Παύλου 19": "1lwqOHWqudYKSqxxI3FYI4lvUyKYXPQeM",
+  "Μεγάλο Χωριό":        "1x1bWtPYPj3odEGdYe081Ljvrzp6AtK5I",
+};
+
+const WEB_PHOTOS = {
+  "XEN":["https://valentinikaimaki.com/wp-content/uploads/2025/12/DSC01684-Edit-1.jpg","https://valentinikaimaki.com/wp-content/uploads/2025/12/DSC01518-Edit.jpg","https://valentinikaimaki.com/wp-content/uploads/2025/12/DSC01885-Edit.jpg","https://valentinikaimaki.com/wp-content/uploads/2025/12/DSC02111-Edit.jpg","https://valentinikaimaki.com/wp-content/uploads/2025/12/DSC01889-Edit.jpg","https://valentinikaimaki.com/wp-content/uploads/2025/12/DSC01785-Edit.jpg"],
+  "EK":["https://valentinikaimaki.com/wp-content/uploads/2025/12/DJI_0085-Edit.jpg","https://valentinikaimaki.com/wp-content/uploads/2025/12/DJI_0112-Edit.jpg","https://valentinikaimaki.com/wp-content/uploads/2025/12/DSC02597-Edit.jpg","https://valentinikaimaki.com/wp-content/uploads/2025/12/DSC02197-Edit.jpg","https://valentinikaimaki.com/wp-content/uploads/2025/12/DSC02272-Edit.jpg"],
+  "SIA":["https://valentinikaimaki.com/wp-content/uploads/2021/01/valentini_kaimaki_architecture-106-scaled.jpg","https://valentinikaimaki.com/wp-content/uploads/2021/01/valentini_kaimaki_architecture-105-scaled.jpg","https://valentinikaimaki.com/wp-content/uploads/2020/11/IMG-5334b.jpg"],
+  "V3":["https://valentinikaimaki.com/wp-content/uploads/2020/11/V3-0.jpg","https://valentinikaimaki.com/wp-content/uploads/2020/11/V3-17.jpg","https://valentinikaimaki.com/wp-content/uploads/2020/12/DJI_0661-scaled.jpg"],
+  "TRIF":["https://valentinikaimaki.com/wp-content/uploads/2020/11/Trifyllianika-00.jpg","https://valentinikaimaki.com/wp-content/uploads/2020/11/Trifyllianika-01.jpg","https://valentinikaimaki.com/wp-content/uploads/2020/11/01-2.jpg"],
+  "PAL":["https://valentinikaimaki.com/wp-content/uploads/2020/11/07-00.jpg","https://valentinikaimaki.com/wp-content/uploads/2021/01/valentini_kaimaki_architecture-157-scaled.jpg","https://valentinikaimaki.com/wp-content/uploads/2021/01/valentini_kaimaki_architecture-158-scaled.jpg"],
+  "ARO":["https://valentinikaimaki.com/wp-content/uploads/2020/11/02-00.jpg","https://valentinikaimaki.com/wp-content/uploads/2020/11/02-3.jpg","https://valentinikaimaki.com/wp-content/uploads/2020/11/02-4.jpg"],
+  "GAL AR":["https://valentinikaimaki.com/wp-content/uploads/2020/11/00-1.jpg","https://valentinikaimaki.com/wp-content/uploads/2020/12/023A9605-scaled.jpg"],
+  "AVL":["https://valentinikaimaki.com/wp-content/uploads/2020/11/03-00.jpg","https://valentinikaimaki.com/wp-content/uploads/2020/11/03-01.jpg","https://valentinikaimaki.com/wp-content/uploads/2020/11/03-06.jpg"],
+  "GAL":["https://valentinikaimaki.com/wp-content/uploads/2020/11/04-00.jpg","https://valentinikaimaki.com/wp-content/uploads/2020/11/04-01.jpg","https://valentinikaimaki.com/wp-content/uploads/2020/12/023A9845-scaled.jpg"],
+  "ILIAS":["https://valentinikaimaki.com/wp-content/uploads/2020/11/double_arch_00.jpg","https://valentinikaimaki.com/wp-content/uploads/2020/11/double_arch_01-scaled.jpg","https://valentinikaimaki.com/wp-content/uploads/2020/11/double_arch_03-scaled.jpg"],
+  "KAR":["https://valentinikaimaki.com/wp-content/uploads/2020/01/DSC02059-1-scaled.jpg"],
+  "Paros Marmara":["https://valentinikaimaki.com/wp-content/uploads/2020/11/09-00.jpg","https://valentinikaimaki.com/wp-content/uploads/2020/11/09-01.jpg","https://valentinikaimaki.com/wp-content/uploads/2020/11/09-02.jpg"],
+  "Αποστόλου Παύλου 19":["https://valentinikaimaki.com/wp-content/uploads/2020/11/Booking-002-1.jpg","https://valentinikaimaki.com/wp-content/uploads/2020/11/003.jpg","https://valentinikaimaki.com/wp-content/uploads/2020/11/037.jpg"],
+};
+
+const PROJECTS = {
+  "XEN":{name:"The Arches Stone Complex",location:"Viaradika, Kythira",type:"Reconstruction, Promotion",status:"Completed 2024",statusType:"completed",photography:"Vaios Karalaios",url:"https://valentinikaimaki.com/portfolio/the-arches-stone-complex/",desc:"This project revives a historic stone complex, converting it into five independent apartments while respecting the site's original spatial and material identity. Rough, hand-rendered surfaces, in-situ concrete mosaic floors, and handcrafted wooden elements ground the project in a tactile, enduring palette."},
+  "EK":{name:"EK House",location:"Viaradika, Kythira",type:"Reconstruction, Promotion",status:"Completed 2023",statusType:"completed",photography:"Vaios Karalaios",url:"https://valentinikaimaki.com/portfolio/ek-house/",desc:"This project transforms and extends an existing vaulted building. The design is organised around a spiralling movement, allowing one to navigate through, under, and over the spaces — blurring boundaries between interior and exterior."},
+  "SIA":{name:"Old Village Square Apartments",location:"Logothetianika, Kythira",type:"Reconstruction, Promotion",status:"Completed 2020",statusType:"completed",photography:"Spyros Hound, Valentini Kaimaki",url:"https://valentinikaimaki.com/portfolio/old-village-square-apartments/",desc:"A quintessentially early 19th-century Kytherean house transformed into two 1-bedroom apartments that celebrate the weathered imperfections of the original, with wrought iron railings and soft chalky tones."},
+  "V3":{name:"V3 Office Space",location:"Viaradika, Kythira",type:"New Construction",status:"Completed 2019",statusType:"completed",photography:"Spyros Hound, Kostas Koroneos",url:"https://valentinikaimaki.com/portfolio/v3-office-space/",desc:"Designed as the formal manifestation of an intellectual game. A cryptic stone exterior holds within its shell an interior of formal abstraction and visual freedom. All materials are natural; everything on the building is man-made."},
+  "TRIF":{name:"Farmhouse",location:"Trifyllianika, Kythira",type:"Reconstruction",status:"Completed 2011",statusType:"completed",url:"https://valentinikaimaki.com/portfolio/farmhouse/",desc:"The main aim was the preservation and accentuation of the natural complexity of the separate volumes that once stemmed organically out of the needs of its inhabitants. Special feature: Mosaic floor."},
+  "PAL":{name:"Small Cabin Home",location:"Paleopoli, Kythira",type:"Reconstruction",status:"Completed 2016",statusType:"completed",photography:"Spyros Hound, Kostas Koroneos",url:"https://valentinikaimaki.com/portfolio/small-cabin-home/",desc:"A mediterranean version of a wilderness micro-dwelling — a small home merged with nature, nestled amongst rolling fields and olive trees, designed for those in pursuit of silence."},
+  "V1":{name:"V1",location:"Viaradika, Kythira",type:"Reconstruction",status:"Completed",statusType:"completed",url:null,desc:null},
+  "V2":{name:"V2",location:"Viaradika, Kythira",type:"Reconstruction",status:"Completed",statusType:"completed",url:null,desc:null},
+  "ARO":{name:"Three-bedroom Farmhouse",location:"Aroniadika, Kythira",type:"Reconstruction",status:"Completed 2012",statusType:"completed",url:"https://valentinikaimaki.com/portfolio/small-rural-complex/",desc:"A small rural complex reconstructed as a three-bedroom house. A large exterior sitting area was created as a link between the once scattered buildings. Special features: Pergola, fireplace, entrance floor."},
+  "GAL AR":{name:"Historic Manor House",location:"Aroniadika, Kythira",type:"Reconstruction",status:"In Progress",statusType:"progress",url:"https://valentinikaimaki.com/portfolio/historic-manor-house/",desc:"The reconstruction of this large historical building complex focuses on preserving all original features, including wall colour and detailing, while creating complementary exterior spaces."},
+  "AVL":{name:"The Cabana House",location:"Avlemonas, Kythira",type:"Reconstruction",status:"Completed 2013",statusType:"completed",url:"https://valentinikaimaki.com/portfolio/large-pergola-cabana/",desc:"Positioned at 5 metres from the water. The reconstruction reclaimed the fantastic kitchen floor and oven, while a large pergola was created to activate the wonderful view."},
+  "GAL":{name:"Beach House",location:"Kythira",type:"Reconstruction",status:"Completed 2017",statusType:"completed",photography:"Spyros Hound",url:"https://valentinikaimaki.com/portfolio/beach-house/",desc:"The aim was to keep the building's exterior exactly as first built, while rearranging the floor plan in a fluid manner — giving the leading role to the view of the turquoise waters."},
+  "ILIAS":{name:"Double Arch Family House",location:"Kythira",type:"Reconstruction",status:"Completed",statusType:"completed",url:"https://valentinikaimaki.com/portfolio/double-arch-family-house/",desc:"Two stunning Byzantine arches running across the whole length became the pivot point for a two-bedroom family home, honouring historical values while creating a modern living space."},
+  "KAR":{name:"Charming Property in Karavas",location:"Karavas, Kythira",type:"Reconstruction",status:"For Sale",statusType:"sale",url:"https://valentinikaimaki.com/portfolio/stone-arch-rural-complex/",desc:"Set in an enchanting lush environment, this 70-square-meter property offers stunning views of the surrounding nature — a hidden sanctuary with endless potential."},
+  "BAD":{name:"Village Villa",location:"Kythira",type:"Reconstruction",status:"Completed",statusType:"completed",url:null,desc:null},
+  "PER1":{name:"PER1",location:"Kythira",type:"Reconstruction",status:"Completed",statusType:"completed",url:null,desc:null},
+  "Paros Marmara":{name:"Single Space Summer House",location:"Marmara, Paros",type:"Reconstruction",status:"Completed 2017",statusType:"completed",url:"https://valentinikaimaki.com/portfolio/single-space-summer-house/",desc:"This house reconstruction updated the building's characteristics to the current owner's needs, retaining special features: marble elements around openings, a large arch in the living room, and a timber roof."},
+  "Αποστόλου Παύλου 19":{name:"City centre pied-à-terre",location:"Athens",type:"Reconstruction",status:"Completed 2009",statusType:"completed",url:"https://valentinikaimaki.com/portfolio/city-centre-pied-a-terre/",desc:"A former pizzeria reconstructed as a single-volume urban apartment. A large mirrored furniture piece acts as pivoting point separating living from private spaces, while creating reflections of the exterior."},
+  "Μεγάλο Χωριό":{name:"Μεγάλο Χωριό",location:"Evrytania, Greece",type:"Reconstruction",status:"Completed",statusType:"completed",url:null,desc:null},
+};
+
+// num = register number, code = internal map code, g = country group
+const B = [
+  // KYTHIRA
+  {num:38, name:"The Arches Stone Complex", code:"XEN",       g:"kythira", lat:36.238896, lng:23.002958},
+  {num:34, name:"EK House",                 code:"EK",        g:"kythira", lat:36.240287, lng:22.999348},
+  {num:10, name:"Old Village Square Apts",  code:"SIA",       g:"kythira", lat:36.292013, lng:22.954359},
+  {num:28, name:"V3 Office Space",          code:"V3",        g:"kythira", lat:36.240208, lng:22.999424},
+  {num:1,  name:"Farmhouse",                code:"TRIF",      g:"kythira", lat:36.297646, lng:22.97717},
+  {num:17, name:"Small Cabin Home",         code:"PAL",       g:"kythira", lat:36.230901, lng:23.046374},
+  {num:51, name:"V1",                       code:"V1",        g:"kythira", lat:36.240275, lng:22.999689},
+  {num:null,name:"V2",                      code:"V2",        g:"kythira", lat:36.240201, lng:22.999582},
+  {num:2,  name:"Three-bedroom Farmhouse",  code:"ARO",       g:"kythira", lat:36.265571, lng:22.966205},
+  {num:20, name:"Historic Manor House",     code:"GAL AR",    g:"kythira", lat:36.265297, lng:22.969847},
+  {num:3,  name:"The Cabana House",         code:"AVL",       g:"kythira", lat:36.226453, lng:23.082684},
+  {num:19, name:"Beach House",              code:"GAL",       g:"kythira", lat:36.26324,  lng:23.077195},
+  {num:16, name:"Double Arch Family House", code:"ILIAS",     g:"kythira", lat:36.273665, lng:22.949542},
+  {num:11, name:"Charming Property Karavas",code:"KAR",       g:"kythira", lat:36.344336, lng:22.953455},
+  {num:12, name:"Village Villa",            code:"BAD",       g:"kythira", lat:36.323894, lng:22.952649},
+  {num:null,name:"PER1",                    code:"PER1",      g:"kythira", lat:36.273019, lng:22.951113},
+  {num:null,name:"ROG",                     code:"ROG",       g:"kythira", lat:36.237933, lng:23.054401},
+  {num:null,name:"CAMP",                    code:"CAMP",      g:"kythira", lat:36.225085, lng:23.052666},
+  {num:null,name:"FABFH",                   code:"FABFH",     g:"kythira", lat:36.26348,  lng:23.076793},
+  {num:null,name:"WIND",                    code:"WIND",      g:"kythira", lat:36.251778, lng:22.989924},
+  {num:null,name:"ROOF",                    code:"ROOF",      g:"kythira", lat:36.247467, lng:22.997116},
+  {num:null,name:"AFR",                     code:"AFR",       g:"kythira", lat:36.238766, lng:23.001663},
+  {num:null,name:"FABBB",                   code:"FABBB",     g:"kythira", lat:36.267363, lng:22.968807},
+  {num:null,name:"PER3",                    code:"PER3",      g:"kythira", lat:36.27284,  lng:22.950697},
+  {num:null,name:"PER2",                    code:"PER2",      g:"kythira", lat:36.272934, lng:22.950926},
+  {num:15, name:"RONAN",                    code:"RONAN",     g:"kythira", lat:36.272956, lng:22.951679},
+  {num:null,name:"MAN",                     code:"MAN",       g:"kythira", lat:36.271706, lng:22.943155},
+  {num:null,name:"HA",                      code:"HA",        g:"kythira", lat:36.264106, lng:22.967961},
+  {num:21, name:"PAT",                      code:"PAT",       g:"kythira", lat:36.261526, lng:22.980713},
+  {num:39, name:"PEG",                      code:"PEG",       g:"kythira", lat:36.266337, lng:22.981489},
+  {num:7,  name:"RON",                      code:"RON",       g:"kythira", lat:36.229194, lng:23.053718},
+  {num:27, name:"CAT",                      code:"CAT",       g:"kythira", lat:36.200555, lng:22.9477},
+  {num:41, name:"ASPA",                     code:"ASPA",      g:"kythira", lat:36.293103, lng:22.953742},
+  {num:null,name:"CPT",                     code:"CPT",       g:"kythira", lat:36.291032, lng:22.949671},
+  {num:null,name:"AXJ",                     code:"AXJ",       g:"kythira", lat:36.299137, lng:22.963074},
+  {num:14, name:"CLA",                      code:"CLA",       g:"kythira", lat:36.301454, lng:22.955721},
+  {num:37, name:"SOT",                      code:"SOT",       g:"kythira", lat:36.266036, lng:22.969189},
+  {num:22, name:"MAT",                      code:"MAT",       g:"kythira", lat:36.260996, lng:22.973201},
+  {num:18, name:"NYC",                      code:"NYC",       g:"kythira", lat:36.249433, lng:22.978636},
+  {num:4,  name:"ELENI",                    code:"ELENI",     g:"kythira", lat:36.152945, lng:22.980318},
+  {num:26, name:"DON",                      code:"DON",       g:"kythira", lat:36.161419, lng:22.981073},
+  {num:35, name:"SAM",                      code:"SAM",       g:"kythira", lat:36.262497, lng:22.973678},
+  // SPAIN
+  {num:null,name:"Avenida de la Libertad",          code:"Avenida",   g:"spain", lat:38.7212195, lng:-4.0768626},
+  {num:null,name:"Calle Santiago García Caballero", code:"Santiago",  g:"spain", lat:38.8853572, lng:-3.703568},
+  {num:null,name:"Argamasilla de Calatrava",        code:"Argamasilla",g:"spain",lat:38.7210798, lng:-4.0769547},
+  {num:null,name:"GESMAYOR GRUPO 5 SL",             code:"GESMAYOR",  g:"spain", lat:38.8857024, lng:-3.7035985},
+  {num:null,name:"NEW LIFE SL",                     code:"NEW LIFE",  g:"spain", lat:38.8369935, lng:-3.7767776},
+  {num:null,name:"Valenzuela Centre",               code:"Valenzuela",g:"spain", lat:38.8323588, lng:-3.783173},
+  {num:null,name:"Consultorio Las Veredas",         code:"Veredas",   g:"spain", lat:37.8836951, lng:-6.8277545},
+  {num:null,name:"Pozuelo Apartments",              code:"Pozuelo",   g:"spain", lat:38.9171214, lng:-3.8386297},
+  {num:null,name:"Casa y Farmacia Prado",           code:"Prado",     g:"spain", lat:39.7595424, lng:-3.1631115},
+  {num:null,name:"C. Mercurio, 22",                 code:"Mercurio",  g:"spain", lat:38.9994976, lng:-3.9289963},
+  {num:null,name:"Escuela Dadu Garden",             code:"Dadu",      g:"spain", lat:38.9783398, lng:-3.918159},
+  {num:null,name:"Escuela El Lirio",                code:"El Lirio",  g:"spain", lat:38.9832814, lng:-3.9213802},
+  // GREECE
+  {num:null,name:"City centre pied-à-terre", code:"Αποστόλου Παύλου 19", g:"greece", lat:37.9732586, lng:23.7201894},
+  {num:null,name:"Προφήτου Δανιήλ 18",       code:"Προφήτου Δανιήλ 18",  g:"greece", lat:37.9835181, lng:23.714278},
+  {num:9,  name:"Μεγάλο Χωριό",              code:"Μεγάλο Χωριό",         g:"greece", lat:38.8268792, lng:21.7423106},
+  {num:20, name:"Single Space Summer House", code:"Paros Marmara",         g:"greece", lat:37.0512071, lng:25.2464989},
+];
+
+const GL = {kythira:"Kythira, Greece", spain:"Spain", greece:"Athens & Islands"};
+// Marker colours per group
+const MC = {kythira:"#4a7fa5", spain:"#a04030", greece:"#8a7050"};
+
+// ═══════════════════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════════════════
+let gmap, markers = {}, infoWindows = {};
+let currentFilter = 'all';
+let photos = [], photoIdx = 0;
+let activeCode = null;
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GOOGLE MAPS INIT
+// ═══════════════════════════════════════════════════════════════════════════
+function initMap() {
+  document.getElementById('api-notice').style.display = 'none';
+
+  gmap = new google.maps.Map(document.getElementById('gmap'), {
+    center: {lat: 38.5, lng: 10.0},
+    zoom: 5,
+    mapTypeId: 'roadmap',
+    styles: [
+      {featureType:"all",elementType:"labels.text.fill",stylers:[{color:"#333333"}]},
+      {featureType:"water",elementType:"geometry",stylers:[{color:"#c9d8e8"}]},
+      {featureType:"landscape",elementType:"geometry",stylers:[{color:"#f5f0eb"}]},
+      {featureType:"road",elementType:"geometry",stylers:[{color:"#ffffff"}]},
+      {featureType:"road",elementType:"geometry.stroke",stylers:[{color:"#e0dbd5"}]},
+      {featureType:"poi",elementType:"geometry",stylers:[{color:"#ede8e3"}]},
+      {featureType:"administrative",elementType:"geometry.stroke",stylers:[{color:"#c0b8b0"}]},
+    ],
+    disableDefaultUI: false,
+    zoomControl: true,
+    mapTypeControl: false,
+    streetViewControl: false,
+    fullscreenControl: true,
+  });
+
+  // Place all markers
+  B.forEach(b => {
+    const proj = PROJECTS[b.code];
+    const hasProject = !!proj;
+    const color = MC[b.g];
+    const scale = hasProject ? 10 : 7;
+
+    const marker = new google.maps.Marker({
+      position: {lat: b.lat, lng: b.lng},
+      map: gmap,
+      title: b.name,
+      icon: {
+        path: google.maps.SymbolPath.CIRCLE,
+        scale: scale,
+        fillColor: color,
+        fillOpacity: 1,
+        strokeColor: '#ffffff',
+        strokeWeight: 2,
+      },
+      label: b.num ? {
+        text: String(b.num),
+        color: '#ffffff',
+        fontSize: '8px',
+        fontWeight: '600',
+        fontFamily: 'Montserrat, sans-serif',
+      } : null,
+      zIndex: hasProject ? 10 : 5,
+    });
+
+    marker.addListener('click', () => {
+      selectBuilding(b.code);
+    });
+
+    markers[b.code] = marker;
+  });
+
+  buildList();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// SELECTION
+// ═══════════════════════════════════════════════════════════════════════════
+function selectBuilding(code) {
+  activeCode = code;
+  const b = B.find(x => x.code === code);
+  if (!b) return;
+
+  // Highlight sidebar item
+  document.querySelectorAll('.building-item').forEach(x => x.classList.remove('sel'));
+  const el = document.querySelector(`[data-code="${code}"]`);
+  if (el) {
+    el.classList.add('sel');
+    el.scrollIntoView({block:'nearest', behavior:'smooth'});
+  }
+
+  // Pan map
+  gmap.panTo({lat: b.lat, lng: b.lng});
+  if (gmap.getZoom() < 13) gmap.setZoom(13);
+
+  // Open panel
+  openPanel(b);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PANEL
+// ═══════════════════════════════════════════════════════════════════════════
+const panel    = document.getElementById('panel');
+const pBody    = document.getElementById('panel-body');
+const pImg     = document.getElementById('panel-img');
+const pPhoto   = document.getElementById('panel-photo');
+const pMsg     = document.getElementById('photo-msg');
+const pCounter = document.getElementById('photo-counter');
+const pDrive   = document.getElementById('photo-drive');
+
+async function openPanel(b) {
+  panel.classList.add('open');
+  const proj    = PROJECTS[b.code];
+  const driveId = DRIVE[b.code];
+  const webPics = WEB_PHOTOS[b.code] || [];
+
+  // Reset photos
+  photos = []; photoIdx = 0;
+  pImg.style.opacity = '0';
+  pImg.src = '';
+  pCounter.textContent = '';
+  pMsg.textContent = '';
+  pDrive.style.display = 'block';
+
+  if (driveId) {
+    pPhoto.style.display = 'block';
+    pDrive.href = `https://drive.google.com/drive/folders/${driveId}`;
+    pMsg.textContent = 'Loading photos…';
+
+    const drivePhotos = await getDrivePhotos(driveId);
+    if (drivePhotos.length) {
+      photos = drivePhotos;
+      showPhoto(0);
+    } else if (webPics.length) {
+      photos = webPics;
+      showPhoto(0);
+    } else {
+      pMsg.innerHTML = 'Photos available in Drive folder ↗';
+    }
+  } else if (webPics.length) {
+    pPhoto.style.display = 'block';
+    pDrive.style.display = 'none';
+    photos = webPics;
+    showPhoto(0);
+  } else {
+    pPhoto.style.display = 'none';
+  }
+
+  // Text
+  if (proj) {
+    const credit = proj.photography ? `<div class="pmk">Photography</div><div class="pmv">${proj.photography}</div>` : '';
+    const numStr = b.num ? `<div class="panel-num">Project No. ${b.num}</div>` : '';
+    pBody.innerHTML = `
+      <div class="panel-tag ${b.g}">${GL[b.g]}</div>
+      ${numStr}
+      <div class="panel-title">${proj.name}</div>
+      <div class="panel-meta">
+        <div class="pmk">Location</div><div class="pmv">${proj.location}</div>
+        <div class="pmk">Type</div><div class="pmv">${proj.type}</div>
+        <div class="pmk">Status</div><div class="pmv">${proj.status}</div>
+        ${credit}
+      </div>
+      ${proj.desc ? `<div class="panel-desc">${proj.desc}</div>` : ''}
+      <div class="panel-links">
+        ${proj.url ? `<a class="panel-link" href="${proj.url}" target="_blank">View on website →</a>` : ''}
+        ${driveId ? `<a class="panel-link" href="https://drive.google.com/drive/folders/${driveId}" target="_blank">Drive folder →</a>` : ''}
+      </div>
+      <div style="margin-top:20px;font-size:0.46rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--grey-text);">© Valentini Kaimaki Architecture · All Rights Reserved</div>`;
+  } else {
+    pBody.innerHTML = `
+      <div class="panel-tag ${b.g}">${GL[b.g]}</div>
+      ${b.num ? `<div class="panel-num">Project No. ${b.num}</div>` : ''}
+      <div class="panel-title">${b.name}</div>
+      <div class="panel-empty">Full project documentation coming soon.</div>
+      <div class="panel-links">
+        ${driveId ? `<a class="panel-link" href="https://drive.google.com/drive/folders/${driveId}" target="_blank">Drive folder →</a>` : ''}
+      </div>
+      <div style="margin-top:20px;font-size:0.46rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--grey-text);">© Valentini Kaimaki Architecture · All Rights Reserved</div>`;
+  }
+}
+
+function showPhoto(i) {
+  if (!photos.length) return;
+  photoIdx = (i + photos.length) % photos.length;
+  pMsg.textContent = '';
+  pImg.style.opacity = '0';
+  pImg.onload  = () => pImg.style.opacity = '1';
+  pImg.onerror = () => { pMsg.textContent = 'Image unavailable — open Drive folder'; pImg.style.opacity='0'; };
+  pImg.src = photos[photoIdx];
+  pCounter.textContent = `${photoIdx+1} / ${photos.length}`;
+}
+
+async function getDrivePhotos(folderId) {
+  try {
+    const url = `https://www.googleapis.com/drive/v3/files?q='${folderId}'+in+parents+and+(mimeType+contains+'image/')&fields=files(id,name)&orderBy=name&pageSize=50`;
+    const r = await fetch(url);
+    const d = await r.json();
+    if (d.files && d.files.length) {
+      return d.files.map(f => `https://lh3.googleusercontent.com/d/${f.id}=w1200`);
+    }
+  } catch(e){}
+  return [];
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// SIDEBAR
+// ═══════════════════════════════════════════════════════════════════════════
+function buildList() {
+  const listEl = document.getElementById('list');
+  listEl.innerHTML = '';
+  const groups = currentFilter === 'all' ? ['kythira','spain','greece'] : [currentFilter];
+
+  groups.forEach(g => {
+    const items = B.filter(b => b.g === g);
+    const lbl = document.createElement('div');
+    lbl.className = 'group-label';
+    lbl.textContent = GL[g];
+    listEl.appendChild(lbl);
+
+    items.forEach(b => {
+      const proj    = PROJECTS[b.code];
+      const hasDrive = !!DRIVE[b.code];
+      const d = document.createElement('div');
+      d.className = `building-item ${b.g}`;
+      d.dataset.code = b.code;
+      const statusHtml = proj && proj.statusType ? `<span class="b-status ${proj.statusType}">${proj.status}</span>` : '';
+      d.innerHTML = `
+        <span class="b-num">${b.num || ''}</span>
+        <span class="b-dot"></span>
+        <div class="b-text">
+          <div class="b-name ${proj?'has-project':''}">${b.name}${hasDrive?'<span class="b-cam">📷</span>':''}</div>
+          <div class="b-sub">${proj ? proj.location : ''}</div>
+          ${statusHtml}
+        </div>`;
+      d.addEventListener('click', () => selectBuilding(b.code));
+      listEl.appendChild(d);
+    });
+  });
+
+  // Show/hide markers
+  B.forEach(b => {
+    if (markers[b.code]) {
+      const visible = currentFilter === 'all' || b.g === currentFilter;
+      markers[b.code].setVisible(visible);
+    }
+  });
+}
+
+document.getElementById('img-prev').addEventListener('click', () => showPhoto(photoIdx - 1));
+document.getElementById('img-next').addEventListener('click', () => showPhoto(photoIdx + 1));
+document.getElementById('panel-close').addEventListener('click', () => {
+  panel.classList.remove('open');
+  document.querySelectorAll('.building-item').forEach(x => x.classList.remove('sel'));
+  activeCode = null;
+});
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.f;
+    buildList();
+    panel.classList.remove('open');
+    // Zoom to region
+    if (currentFilter === 'kythira') { gmap.panTo({lat:36.27, lng:22.98}); gmap.setZoom(11); }
+    else if (currentFilter === 'spain') { gmap.panTo({lat:38.9, lng:-3.85}); gmap.setZoom(8); }
+    else if (currentFilter === 'greece') { gmap.panTo({lat:38.0, lng:23.7}); gmap.setZoom(8); }
+    else { gmap.panTo({lat:38.5, lng:10.0}); gmap.setZoom(5); }
+  });
+});
+</script>
+
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCcoMIrsn0FjieqPElBA0_LQMT2vMRH8AE&callback=initMap" async defer></script>
+</body>
+</html>
